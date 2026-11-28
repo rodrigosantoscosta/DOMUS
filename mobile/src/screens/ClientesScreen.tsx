@@ -145,10 +145,29 @@ export const ImovelInteresseChip = React.memo<ImovelInteresseChipProps>(
           >
             {imovel.tipoImovel} - {imovel.bairro || imovel.endereco}
           </Text>
-          <Text style={styles.imovelChipSub}>
-            {imovel.numeroInscricao ? `[${imovel.numeroInscricao}] ` : ''}
-            {formatarMoedaBrl(imovel.valor)}
-          </Text>
+          <View style={styles.imovelChipMetaRow}>
+            <View style={styles.imovelChipMetaItem}>
+              <Ionicons
+                name="document-text-outline"
+                size={12}
+                color={DOMUS_THEME.textSecondary}
+              />
+              <Text style={styles.imovelChipSub} numberOfLines={1}>
+                {imovel.numeroInscricao || 'Sem inscrição'}
+              </Text>
+            </View>
+
+            <View style={styles.imovelChipMetaItem}>
+              <Ionicons
+                name="cash-outline"
+                size={12}
+                color={DOMUS_THEME.textSecondary}
+              />
+              <Text style={styles.imovelChipSub} numberOfLines={1}>
+                {formatarMoedaBrl(imovel.valor)}
+              </Text>
+            </View>
+          </View>
         </View>
       </Pressable>
     );
@@ -550,7 +569,14 @@ export const ClientesScreen: React.FC<ClientesScreenProps> = ({
                 <Text style={styles.fieldHelper}>
                   Selecione os imóveis para vincular ao interesse deste cliente:
                 </Text>
-                <View style={styles.imoveisChipsContainer}>
+                <ScrollView
+                  style={styles.imoveisScroll}
+                  contentContainerStyle={styles.imoveisChipsContainer}
+                  nestedScrollEnabled
+                  showsVerticalScrollIndicator
+                  keyboardShouldPersistTaps="handled"
+                  testID="scroll-imoveis-interesse"
+                >
                   {domus.imoveis.map((imovel) => (
                     <ImovelInteresseChip
                       key={imovel.id}
@@ -559,7 +585,7 @@ export const ClientesScreen: React.FC<ClientesScreenProps> = ({
                       onToggle={toggleImovelInteresse}
                     />
                   ))}
-                </View>
+                </ScrollView>
               </View>
             ) : null}
 
@@ -608,6 +634,7 @@ export const ClientesScreen: React.FC<ClientesScreenProps> = ({
               renderItem={renderClienteItem}
               keyExtractor={keyExtractor}
               estimatedItemSize={148}
+              style={styles.clientesFlashList}
               testID="clientes-flash-list"
               ListEmptyComponent={
                 <View style={styles.emptyCard}>
@@ -752,8 +779,12 @@ const styles = StyleSheet.create({
     minHeight: 80,
     textAlignVertical: 'top',
   },
+  imoveisScroll: {
+    maxHeight: 260,
+  },
   imoveisChipsContainer: {
     gap: 8,
+    paddingRight: 2,
   },
   imovelChip: {
     flexDirection: 'row',
@@ -785,7 +816,19 @@ const styles = StyleSheet.create({
   imovelChipSub: {
     fontSize: 12,
     color: DOMUS_THEME.textSecondary,
-    marginTop: 2,
+  },
+  imovelChipMetaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 3,
+  },
+  imovelChipMetaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    maxWidth: '100%',
   },
   btnCadastrar: {
     marginTop: DOMUS_SPACING.sm,
@@ -844,6 +887,9 @@ const styles = StyleSheet.create({
   },
   buscaContainer: {
     marginBottom: DOMUS_SPACING.md,
+  },
+  clientesFlashList: {
+    maxHeight: 420,
   },
   emptyCard: {
     padding: DOMUS_SPACING.xl,
