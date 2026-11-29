@@ -807,20 +807,34 @@ export const AtendimentosScreen: React.FC<AtendimentosScreenProps> = ({
               containerStyle={styles.buscaContainer}
             />
 
-            <FlashList
-              data={atendimentosFiltrados}
-              renderItem={renderAtendimentoItem}
-              keyExtractor={keyExtractor}
-              estimatedItemSize={140}
-              testID="atendimentos-flash-list"
-              ListEmptyComponent={
-                <View style={styles.emptyCard}>
-                  <Text style={styles.emptyText}>
-                    Nenhum atendimento encontrado para o filtro selecionado.
-                  </Text>
-                </View>
+            {/* FlashList de Atendimentos com rolagem interna limitada */}
+            <View
+              testID="atendimentos-flash-list-container"
+              style={
+                atendimentosFiltrados.length > 0
+                  ? styles.atendimentosListContainer
+                  : styles.atendimentosListContainerEmpty
               }
-            />
+            >
+              <FlashList
+                data={atendimentosFiltrados}
+                renderItem={renderAtendimentoItem}
+                keyExtractor={keyExtractor}
+                estimatedItemSize={140}
+                testID="atendimentos-flash-list"
+                contentContainerStyle={styles.atendimentosScrollContent}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator
+                keyboardShouldPersistTaps="handled"
+                ListEmptyComponent={
+                  <View style={styles.emptyCard}>
+                    <Text style={styles.emptyText}>
+                      Nenhum atendimento encontrado para o filtro selecionado.
+                    </Text>
+                  </View>
+                }
+              />
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -1317,6 +1331,17 @@ const styles = StyleSheet.create({
   },
   buscaContainer: {
     marginBottom: DOMUS_SPACING.md,
+  },
+  atendimentosListContainer: {
+    height: 420,
+    maxHeight: 420,
+    overflow: 'hidden',
+  },
+  atendimentosListContainerEmpty: {
+    height: 96,
+  },
+  atendimentosScrollContent: {
+    paddingBottom: DOMUS_SPACING.sm,
   },
   emptyCard: {
     padding: DOMUS_SPACING.xl,
