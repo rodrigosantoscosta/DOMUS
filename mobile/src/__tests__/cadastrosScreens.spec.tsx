@@ -271,13 +271,25 @@ describe('ClientesScreen (Fiel ao wireframe 01-cadastro-cliente.png e Secao 4.2)
       testInstance = renderer.create(<ClientesScreen context={mockContext} />);
     });
 
+    const containerLista = testInstance!.root.findByProps({
+      testID: 'clientes-flash-list-container',
+    });
+    const styleContainer = StyleSheet.flatten(containerLista.props.style);
+    expect(styleContainer).toMatchObject({
+      height: 420,
+      maxHeight: 420,
+      overflow: 'hidden',
+    });
+
     const flashList = testInstance!.root.findByProps({ testID: 'clientes-flash-list' });
     expect(flashList).toBeDefined();
     expect(flashList.props.estimatedItemSize).toBe(148);
     expect(flashList.props.data).toEqual(mockContext.clientes);
+    expect(flashList.props.style).toBeUndefined();
 
-    const styleFlashList = StyleSheet.flatten(flashList.props.style);
-    expect(styleFlashList.maxHeight).toBe(420);
+    act(() => {
+      testInstance!.unmount();
+    });
   });
 
   it('habilita rolagem interna e interacao com teclado aberto na FlashList de clientes', () => {
@@ -288,13 +300,40 @@ describe('ClientesScreen (Fiel ao wireframe 01-cadastro-cliente.png e Secao 4.2)
       testInstance = renderer.create(<ClientesScreen context={mockContext} />);
     });
 
-    const flashList = testInstance!.root.findByProps({ testID: 'clientes-flash-list' });
-    const styleFlashList = StyleSheet.flatten(flashList.props.style);
+    const scrollExterno = testInstance!.root.findByProps({
+      testID: 'clientes-screen-scroll',
+    });
+    expect(scrollExterno.props.nestedScrollEnabled).toBe(true);
 
+    const containerLista = testInstance!.root.findByProps({
+      testID: 'clientes-flash-list-container',
+    });
+    const styleContainer = StyleSheet.flatten(containerLista.props.style);
+    expect(styleContainer).toMatchObject({
+      height: 420,
+      maxHeight: 420,
+      overflow: 'hidden',
+    });
+
+    const flashList = testInstance!.root.findByProps({ testID: 'clientes-flash-list' });
     expect(flashList.props.nestedScrollEnabled).toBe(true);
     expect(flashList.props.showsVerticalScrollIndicator).toBe(true);
     expect(flashList.props.keyboardShouldPersistTaps).toBe('handled');
-    expect(styleFlashList.maxHeight).toBe(420);
+
+    act(() => {
+      testInstance!.unmount();
+    });
+
+    act(() => {
+      testInstance = renderer.create(
+        <ClientesScreen context={criarMockContext({ clientes: [] })} />
+      );
+    });
+
+    const containerVazio = testInstance!.root.findByProps({
+      testID: 'clientes-flash-list-container',
+    });
+    expect(StyleSheet.flatten(containerVazio.props.style).height).toBe(96);
 
     act(() => {
       testInstance!.unmount();

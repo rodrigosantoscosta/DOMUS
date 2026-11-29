@@ -444,6 +444,7 @@ export const ClientesScreen: React.FC<ClientesScreenProps> = ({
     <View style={styles.safeArea}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
+        nestedScrollEnabled
         keyboardShouldPersistTaps="handled"
         testID="clientes-screen-scroll"
         refreshControl={
@@ -628,23 +629,32 @@ export const ClientesScreen: React.FC<ClientesScreenProps> = ({
               containerStyle={styles.buscaContainer}
             />
 
-            {/* FlashList de Clientes */}
-            <FlashList
-              data={clientesFiltrados}
-              renderItem={renderClienteItem}
-              keyExtractor={keyExtractor}
-              estimatedItemSize={148}
-              style={styles.clientesFlashList}
-              nestedScrollEnabled
-              showsVerticalScrollIndicator
-              keyboardShouldPersistTaps="handled"
-              testID="clientes-flash-list"
-              ListEmptyComponent={
-                <View style={styles.emptyCard}>
-                  <Text style={styles.emptyText}>Nenhum cliente encontrado.</Text>
-                </View>
+            {/* FlashList de Clientes com rolagem interna limitada */}
+            <View
+              testID="clientes-flash-list-container"
+              style={
+                clientesFiltrados.length > 0
+                  ? styles.clientesListContainer
+                  : styles.clientesListContainerEmpty
               }
-            />
+            >
+              <FlashList
+                data={clientesFiltrados}
+                renderItem={renderClienteItem}
+                keyExtractor={keyExtractor}
+                estimatedItemSize={148}
+                testID="clientes-flash-list"
+                contentContainerStyle={styles.clientesScrollContent}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator
+                keyboardShouldPersistTaps="handled"
+                ListEmptyComponent={
+                  <View style={styles.emptyCard}>
+                    <Text style={styles.emptyText}>Nenhum cliente encontrado.</Text>
+                  </View>
+                }
+              />
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -891,8 +901,16 @@ const styles = StyleSheet.create({
   buscaContainer: {
     marginBottom: DOMUS_SPACING.md,
   },
-  clientesFlashList: {
+  clientesListContainer: {
+    height: 420,
     maxHeight: 420,
+    overflow: 'hidden',
+  },
+  clientesListContainerEmpty: {
+    height: 96,
+  },
+  clientesScrollContent: {
+    paddingBottom: DOMUS_SPACING.sm,
   },
   emptyCard: {
     padding: DOMUS_SPACING.xl,
