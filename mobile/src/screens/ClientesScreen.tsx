@@ -635,6 +635,9 @@ export const ClientesScreen: React.FC<ClientesScreenProps> = ({
               keyExtractor={keyExtractor}
               estimatedItemSize={148}
               style={styles.clientesFlashList}
+              nestedScrollEnabled
+              showsVerticalScrollIndicator
+              keyboardShouldPersistTaps="handled"
               testID="clientes-flash-list"
               ListEmptyComponent={
                 <View style={styles.emptyCard}>

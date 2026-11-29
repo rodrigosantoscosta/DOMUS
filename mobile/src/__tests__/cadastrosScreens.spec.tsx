@@ -280,6 +280,27 @@ describe('ClientesScreen (Fiel ao wireframe 01-cadastro-cliente.png e Secao 4.2)
     expect(styleFlashList.maxHeight).toBe(420);
   });
 
+  it('habilita rolagem interna e interacao com teclado aberto na FlashList de clientes', () => {
+    const mockContext = criarMockContext();
+    let testInstance: renderer.ReactTestRenderer;
+
+    act(() => {
+      testInstance = renderer.create(<ClientesScreen context={mockContext} />);
+    });
+
+    const flashList = testInstance!.root.findByProps({ testID: 'clientes-flash-list' });
+    const styleFlashList = StyleSheet.flatten(flashList.props.style);
+
+    expect(flashList.props.nestedScrollEnabled).toBe(true);
+    expect(flashList.props.showsVerticalScrollIndicator).toBe(true);
+    expect(flashList.props.keyboardShouldPersistTaps).toBe('handled');
+    expect(styleFlashList.maxHeight).toBe(420);
+
+    act(() => {
+      testInstance!.unmount();
+    });
+  });
+
   it('assegura touch targets de no minimo 44pt nos chips interativos e botoes de atalho', () => {
     const mockContext = criarMockContext();
     let testInstance: renderer.ReactTestRenderer;
