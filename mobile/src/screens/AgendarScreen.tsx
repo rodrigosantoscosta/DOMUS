@@ -60,7 +60,7 @@ const TIPOS_AGENDAMENTO: TipoOpcao[] = [
     id: 'VISITA',
     label: 'Visita',
     icon: 'location-outline',
-    descricao: 'Imóvel obrigatório (RN08)',
+    descricao: 'Imóvel obrigatório',
   },
   {
     id: 'RETORNO',
@@ -409,7 +409,7 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
 
     // Regra RN10: Cliente obrigatorio
     if (!clienteId) {
-      const msg = 'Cliente é obrigatório para criar o agendamento (RN10)';
+      const msg = 'Cliente é obrigatório para criar o agendamento';
       setErroLocal(msg);
       exibirToast(msg, 'erro');
       void triggerErrorHaptic();
@@ -419,7 +419,7 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
     // Regra RN08: Imovel obrigatorio em visita
     if (tipo === 'VISITA' && !imovelId) {
       const msg =
-        'Para agendar uma visita (tipo VISITA), é obrigatório selecionar um imóvel cadastrado (RN08)';
+        'Para agendar uma visita (tipo VISITA), é obrigatório selecionar um imóvel cadastrado';
       setErroLocal(msg);
       exibirToast(msg, 'erro');
       void triggerErrorHaptic();
@@ -429,7 +429,7 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
     // Regra RN08: Data e hora obrigatorias em visita
     if (tipo === 'VISITA' && (!data.trim() || !hora.trim())) {
       const msg =
-        'Para agendar uma visita (tipo VISITA), é obrigatório informar a data e hora do compromisso (RN08)';
+        'Para agendar uma visita (tipo VISITA), é obrigatório informar a data e hora do compromisso';
       setErroLocal(msg);
       exibirToast(msg, 'erro');
       void triggerErrorHaptic();
@@ -663,7 +663,7 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
         {/* Selecao de Cliente com Busca e Obrigacao RN10 */}
         <View style={styles.cardSecao}>
           <View style={styles.secaoHeaderRow}>
-            <Text style={styles.secaoTitulo}>Cliente (RN10)</Text>
+            <Text style={styles.secaoTitulo}>Cliente</Text>
             <View style={styles.badgeObrigatorio}>
               <Text style={styles.badgeObrigatorioText}>Obrigatório</Text>
             </View>
@@ -756,7 +756,7 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
         {/* Selecao de Imovel com Busca, Destaque para Interesses e RN08 */}
         <View style={styles.cardSecao}>
           <View style={styles.secaoHeaderRow}>
-            <Text style={styles.secaoTitulo}>Imóvel {tipo === 'VISITA' ? '(RN08)' : ''}</Text>
+            <Text style={styles.secaoTitulo}>Imóvel</Text>
             {tipo === 'VISITA' ? (
               <View style={styles.badgeObrigatorio}>
                 <Text style={styles.badgeObrigatorioText}>Obrigatório em Visita</Text>
@@ -1038,7 +1038,7 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
             </View>
             <View style={styles.googleSyncTexts}>
               <Text style={styles.googleSyncTitle}>
-                Sincronizar com Google Calendar (RN16)
+                Sincronizar com Google Calendar
               </Text>
               <Text style={styles.googleSyncSubtitle}>
                 Gera evento com lembrete automático na agenda do corretor
