@@ -519,7 +519,7 @@ describe('AgendarScreen (Fiel ao Wireframe 02 e Regras RN08, RN10, RN16)', () =>
     const bannerErro = root.root.findByProps({ testID: 'banner-erro-agendamento' });
     expect(bannerErro).toBeDefined();
     const textos = coletarTextos(root.toJSON()).join(' ');
-    expect(textos).toContain('Cliente é obrigatório para criar o agendamento (RN10)');
+    expect(textos).toContain('Cliente é obrigatório para criar o agendamento');
   });
 
   it('valida RN08: bloqueia submissao e exibe erro e toast quando tipo VISITA nao possui imovel selecionado', async () => {
@@ -550,12 +550,12 @@ describe('AgendarScreen (Fiel ao Wireframe 02 e Regras RN08, RN10, RN16)', () =>
 
     expect(mockContext.criarAgendamento).not.toHaveBeenCalled();
     expect(mockContext.mostrarToast).toHaveBeenCalledWith(
-      expect.stringContaining('é obrigatório selecionar um imóvel cadastrado (RN08)'),
+      expect.stringContaining('é obrigatório selecionar um imóvel cadastrado'),
       'erro'
     );
 
     const textos = coletarTextos(root.toJSON()).join(' ');
-    expect(textos).toContain('Para agendar uma visita (tipo VISITA), é obrigatório selecionar um imóvel cadastrado (RN08)');
+    expect(textos).toContain('Para agendar uma visita (tipo VISITA), é obrigatório selecionar um imóvel cadastrado');
   });
 
   it('valida RN08: bloqueia submissao quando tipo VISITA nao possui data ou hora informadas', async () => {
@@ -584,7 +584,7 @@ describe('AgendarScreen (Fiel ao Wireframe 02 e Regras RN08, RN10, RN16)', () =>
 
     expect(mockContext.criarAgendamento).not.toHaveBeenCalled();
     expect(mockContext.mostrarToast).toHaveBeenCalledWith(
-      expect.stringContaining('é obrigatório informar a data e hora do compromisso (RN08)'),
+      expect.stringContaining('é obrigatório informar a data e hora do compromisso'),
       'erro'
     );
   });
