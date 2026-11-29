@@ -99,11 +99,11 @@ Todos os requisitos tecnicos obrigatorios do item **3.2 (React Native)** estao i
 
 *Requisitos cobertos: Itens `3.1.3.5`, `4.4.5` e Criterio `5.4`.*
 
-- [ ] **T2.1 — Capturar screenshots reais das 4 telas finais do app:** Atualmente [docs/prototipos/expo/](./docs/prototipos/expo/README.md) contem apenas [tela-clientes-atual-expo.png](./docs/prototipos/expo/tela-clientes-atual-expo.png). Adicionar os prints atuais de:
+- [x] **T2.1 — Capturar screenshots reais das 4 telas finais do app:** Atualmente [docs/prototipos/expo/](./docs/prototipos/expo/README.md) contem apenas [tela-clientes-atual-expo.png](./docs/prototipos/expo/tela-clientes-atual-expo.png). Adicionar os prints atuais de:
   - `ImoveisScreen` (cadastro e catalogo com proprietario e busca);
   - `AgendarScreen` (seletores de tipo, data/hora e toggle Google Calendar);
   - `AtendimentosScreen` (`AvisoBanner`, metricas, filtros e modal de retorno/conclusao).
-- [ ] **T2.2 — Atualizar [docs/prototipos/expo/README.md](./docs/prototipos/expo/README.md):** Remover a nota obsoleta que informa que `Imoveis`, `Agendar` e `Atendimentos` sao containers vazios e documentar o comparativo completo dos 4 wireframes (`01` a `04`) com as telas reais entregues.
+- [x] **T2.2 — Atualizar [docs/prototipos/expo/README.md](./docs/prototipos/expo/README.md):** Remover a nota obsoleta que informa que `Imoveis`, `Agendar` e `Atendimentos` sao containers vazios e documentar o comparativo completo dos 4 wireframes (`01` a `04`) com as telas reais entregues.
 
 ### Epico 3 `[ALTA]` — Consolidacao do Documento / Relatorio da 4a Entrega Final
 
