@@ -358,6 +358,49 @@ describe('AtendimentosScreen - Integracao e Fluxos Funcionais', () => {
     });
   });
 
+  it('limita a altura do FlashList de atendimentos e habilita rolagem aninhada', () => {
+    const mockCtx = criarContextoMock();
+    let root: any;
+
+    act(() => {
+      root = renderer.create(<AtendimentosScreen context={mockCtx} />);
+    });
+
+    const containerLista = root.root.findByProps({
+      testID: 'atendimentos-flash-list-container',
+    });
+    const styleContainer = StyleSheet.flatten(containerLista.props.style);
+    expect(styleContainer).toMatchObject({
+      height: 420,
+      maxHeight: 420,
+      overflow: 'hidden',
+    });
+
+    const flashList = root.root.findByProps({ testID: 'atendimentos-flash-list' });
+    expect(flashList.props.nestedScrollEnabled).toBe(true);
+    expect(flashList.props.showsVerticalScrollIndicator).toBe(true);
+    expect(flashList.props.keyboardShouldPersistTaps).toBe('handled');
+
+    act(() => {
+      root.unmount();
+    });
+
+    act(() => {
+      root = renderer.create(
+        <AtendimentosScreen context={criarContextoMock({ agendamentos: [] })} />
+      );
+    });
+
+    const containerVazio = root.root.findByProps({
+      testID: 'atendimentos-flash-list-container',
+    });
+    expect(StyleSheet.flatten(containerVazio.props.style).height).toBe(96);
+
+    act(() => {
+      root.unmount();
+    });
+  });
+
   it('permite abrir o modal de detalhes e acionar programar retorno', async () => {
     const mockCtx = criarContextoMock();
     let root: any;
