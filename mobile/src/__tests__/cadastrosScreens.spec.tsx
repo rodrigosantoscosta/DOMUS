@@ -179,9 +179,21 @@ describe('ClientesScreen (Fiel ao wireframe 01-cadastro-cliente.png e Secao 4.2)
 
     const inputObs = testInstance!.root.findByProps({ testID: 'input-cliente-observacoes' });
     const chipImovel1 = testInstance!.root.findByProps({ testID: 'chip-imovel-1' });
+    const scrollImoveis = testInstance!.root.findByProps({
+      testID: 'scroll-imoveis-interesse',
+    });
+    const iconeInscricao = testInstance!.root.findByProps({
+      testID: 'icon-document-text-outline',
+    });
+    const iconeValor = testInstance!.root.findByProps({
+      testID: 'icon-cash-outline',
+    });
 
     expect(inputObs).toBeDefined();
     expect(chipImovel1).toBeDefined();
+    expect(scrollImoveis).toBeDefined();
+    expect(iconeInscricao).toBeDefined();
+    expect(iconeValor).toBeDefined();
   });
 
   it('valida campos obrigatorios (nome Completo, CPF e Telefone) ao clicar em Cadastrar', async () => {
@@ -263,6 +275,9 @@ describe('ClientesScreen (Fiel ao wireframe 01-cadastro-cliente.png e Secao 4.2)
     expect(flashList).toBeDefined();
     expect(flashList.props.estimatedItemSize).toBe(148);
     expect(flashList.props.data).toEqual(mockContext.clientes);
+
+    const styleFlashList = StyleSheet.flatten(flashList.props.style);
+    expect(styleFlashList.maxHeight).toBe(420);
   });
 
   it('assegura touch targets de no minimo 44pt nos chips interativos e botoes de atalho', () => {
