@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import { ImoveisScreen } from '../screens/ImoveisScreen';
 import { AtendimentosScreen } from '../screens/AtendimentosScreen';
@@ -244,6 +244,86 @@ describe('ImoveisScreen - Integracao e Fluxos Funcionais', () => {
     expect(onAgendarMock).toHaveBeenCalledWith(
       expect.objectContaining({ id: 10, tipoImovel: 'APARTAMENTO' })
     );
+
+    act(() => {
+      root.unmount();
+    });
+  });
+
+  it('habilita rolagem aninhada e delimita altura do FlashList de imoveis e do ScrollView de proprietarios', () => {
+    let root: any;
+
+    act(() => {
+      root = renderer.create(<ImoveisScreen context={criarContextoMock()} />);
+    });
+
+    const containerLista = root.root.findByProps({ testID: 'imoveis-flash-list-container' });
+    const styleContainer = StyleSheet.flatten(containerLista.props.style);
+    expect(styleContainer).toMatchObject({
+      height: 380,
+      maxHeight: 380,
+      overflow: 'hidden',
+    });
+
+    const flashList = root.root.findByProps({ testID: 'imoveis-flash-list' });
+    expect(flashList.props.nestedScrollEnabled).toBe(true);
+    expect(flashList.props.showsVerticalScrollIndicator).toBe(true);
+    expect(flashList.props.keyboardShouldPersistTaps).toBe('handled');
+
+    const scrollProprietarios = root.root.findByProps({ testID: 'scroll-proprietarios' });
+    const styleProprietarios = StyleSheet.flatten(scrollProprietarios.props.style);
+    expect(styleProprietarios.maxHeight).toBe(200);
+    expect(scrollProprietarios.props.nestedScrollEnabled).toBe(true);
+    expect(scrollProprietarios.props.showsVerticalScrollIndicator).toBe(true);
+    expect(scrollProprietarios.props.keyboardShouldPersistTaps).toBe('handled');
+
+    act(() => {
+      root.unmount();
+    });
+
+    act(() => {
+      root = renderer.create(
+        <ImoveisScreen context={criarContextoMock({ imoveis: [] })} />
+      );
+    });
+
+    const containerVazio = root.root.findByProps({ testID: 'imoveis-flash-list-container' });
+    expect(StyleSheet.flatten(containerVazio.props.style).height).toBe(96);
+
+    act(() => {
+      root.unmount();
+    });
+  });
+
+  it('exibe icones de telefone e CPF fora de Text no chip de proprietario e omite telefone quando vazio', () => {
+    const clienteSemTelefone: Cliente = {
+      id: 2,
+      nomeCompleto: 'Mariana Sem Telefone',
+      cpfDocumento: '222.333.444-55',
+      tipoDocumento: 'CPF',
+      telefone: '',
+      canalPrincipalContato: 'WHATSAPP',
+    };
+    const ctxBase = criarContextoMock();
+    let root: any;
+
+    act(() => {
+      root = renderer.create(
+        <ImoveisScreen
+          context={{ ...ctxBase, clientes: [...ctxBase.clientes, clienteSemTelefone] }}
+        />
+      );
+    });
+
+    const chip1 = root.root.findByProps({ testID: 'chip-proprietario-1' });
+    expect(chip1.findByProps({ testID: 'icon-call-outline' })).toBeDefined();
+    expect(chip1.findByProps({ testID: 'icon-card-outline' })).toBeDefined();
+    const textosChip1 = chip1.findAllByType('Text' as any);
+    expect(textosChip1.every((t: any) => t.findAllByType('Ionicons' as any).length === 0)).toBe(true);
+
+    const chip2 = root.root.findByProps({ testID: 'chip-proprietario-2' });
+    expect(chip2.findAllByProps({ testID: 'icon-call-outline' })).toHaveLength(0);
+    expect(chip2.findByProps({ testID: 'icon-card-outline' })).toBeDefined();
 
     act(() => {
       root.unmount();

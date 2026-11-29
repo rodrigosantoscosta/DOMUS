@@ -220,10 +220,34 @@ export const ProprietarioChip = React.memo<ProprietarioChipProps>(
           >
             {cliente.nomeCompleto}
           </Text>
-          <Text style={styles.imovelChipSub}>
-            {cliente.telefone}
-            {cliente.cpfDocumento ? ` • ${cliente.cpfDocumento}` : ''}
-          </Text>
+          {(cliente.telefone?.trim() || cliente.cpfDocumento?.trim()) ? (
+            <View style={styles.imovelChipMetaRow}>
+              {cliente.telefone?.trim() ? (
+                <View style={styles.imovelChipMetaItem}>
+                  <Ionicons
+                    name="call-outline"
+                    size={12}
+                    color={DOMUS_THEME.textSecondary}
+                  />
+                  <Text style={styles.imovelChipSub} numberOfLines={1}>
+                    {cliente.telefone}
+                  </Text>
+                </View>
+              ) : null}
+              {cliente.cpfDocumento?.trim() ? (
+                <View style={styles.imovelChipMetaItem}>
+                  <Ionicons
+                    name="card-outline"
+                    size={12}
+                    color={DOMUS_THEME.textSecondary}
+                  />
+                  <Text style={styles.imovelChipSub} numberOfLines={1}>
+                    {cliente.cpfDocumento}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
         </View>
       </Pressable>
     );
@@ -719,7 +743,14 @@ export const ImoveisScreen: React.FC<ImoveisScreenProps> = ({
                 <Text style={styles.fieldHelper}>
                   Selecione o cliente proprietário deste imóvel:
                 </Text>
-                <View style={styles.imoveisChipsContainer}>
+                <ScrollView
+                  style={styles.proprietariosScroll}
+                  contentContainerStyle={styles.imoveisChipsContainer}
+                  nestedScrollEnabled
+                  showsVerticalScrollIndicator
+                  keyboardShouldPersistTaps="handled"
+                  testID="scroll-proprietarios"
+                >
                   {domus.clientes.map((cliente) => (
                     <ProprietarioChip
                       key={cliente.id}
@@ -728,7 +759,7 @@ export const ImoveisScreen: React.FC<ImoveisScreenProps> = ({
                       onToggle={toggleProprietario}
                     />
                   ))}
-                </View>
+                </ScrollView>
               </View>
             ) : null}
 
@@ -771,19 +802,32 @@ export const ImoveisScreen: React.FC<ImoveisScreenProps> = ({
               containerStyle={styles.buscaContainer}
             />
 
-            {/* FlashList de Imoveis */}
-            <FlashList
-              data={imoveisFiltrados}
-              renderItem={renderImovelItem}
-              keyExtractor={keyExtractor}
-              estimatedItemSize={180}
-              testID="imoveis-flash-list"
-              ListEmptyComponent={
-                <View style={styles.emptyCard}>
-                  <Text style={styles.emptyText}>Nenhum imóvel encontrado.</Text>
-                </View>
+            {/* FlashList de Imoveis com rolagem interna limitada */}
+            <View
+              testID="imoveis-flash-list-container"
+              style={
+                imoveisFiltrados.length > 0
+                  ? styles.imoveisListContainer
+                  : styles.imoveisListContainerEmpty
               }
-            />
+            >
+              <FlashList
+                data={imoveisFiltrados}
+                renderItem={renderImovelItem}
+                keyExtractor={keyExtractor}
+                estimatedItemSize={180}
+                testID="imoveis-flash-list"
+                contentContainerStyle={styles.imoveisScrollContent}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator
+                keyboardShouldPersistTaps="handled"
+                ListEmptyComponent={
+                  <View style={styles.emptyCard}>
+                    <Text style={styles.emptyText}>Nenhum imóvel encontrado.</Text>
+                  </View>
+                }
+              />
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -919,6 +963,10 @@ const styles = StyleSheet.create({
   },
   imoveisChipsContainer: {
     gap: 8,
+    paddingRight: 4,
+  },
+  proprietariosScroll: {
+    maxHeight: 200,
   },
   imovelChip: {
     flexDirection: 'row',
@@ -950,7 +998,19 @@ const styles = StyleSheet.create({
   imovelChipSub: {
     fontSize: 12,
     color: DOMUS_THEME.textSecondary,
-    marginTop: 2,
+  },
+  imovelChipMetaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 3,
+  },
+  imovelChipMetaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    maxWidth: '100%',
   },
   btnCadastrar: {
     marginTop: DOMUS_SPACING.sm,
@@ -1009,6 +1069,17 @@ const styles = StyleSheet.create({
   },
   buscaContainer: {
     marginBottom: DOMUS_SPACING.md,
+  },
+  imoveisListContainer: {
+    height: 380,
+    maxHeight: 380,
+    overflow: 'hidden',
+  },
+  imoveisListContainerEmpty: {
+    height: 96,
+  },
+  imoveisScrollContent: {
+    paddingBottom: DOMUS_SPACING.sm,
   },
   emptyCard: {
     padding: DOMUS_SPACING.xl,

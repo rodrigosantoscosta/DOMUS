@@ -76,6 +76,29 @@ const TIPOS_AGENDAMENTO: TipoOpcao[] = [
   },
 ];
 
+function gerarTituloAutomatico(
+  tipoAtual: TipoAgendamento,
+  cliente: Cliente | null,
+  imovel: Imovel | null
+): string {
+  const nomeCliente = cliente?.nomeCompleto?.trim();
+
+  switch (tipoAtual) {
+    case 'VISITA': {
+      if (imovel) {
+        const parteBairro = imovel.bairro?.trim() ? ` - ${imovel.bairro.trim()}` : '';
+        return `Visita ao imóvel (${imovel.tipoImovel}${parteBairro})`;
+      }
+      return 'Visita ao imóvel';
+    }
+    case 'RETORNO':
+      return nomeCliente ? `Retorno com ${nomeCliente}` : 'Retorno de atendimento';
+    case 'ATENDIMENTO':
+    default:
+      return nomeCliente ? `Atendimento com ${nomeCliente}` : 'Atendimento';
+  }
+}
+
 export const AgendarScreen: React.FC<AgendarScreenProps> = ({
   context,
   clientePreSelecionadoId,
@@ -113,6 +136,7 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
   const [webPickerTipo, setWebPickerTipo] = useState<'date' | 'time'>('date');
 
   const submetendoRef = useRef<boolean>(false);
+  const tituloEditadoManualmenteRef = useRef<boolean>(false);
 
   // Estados de feedback e submissao
   const [salvando, setSalvando] = useState<boolean>(false);
@@ -129,21 +153,6 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
     tipo: 'info',
   });
 
-  // Atualiza selecoes iniciais se as props mudarem
-  useEffect(() => {
-    if (clientePreSelecionadoId !== undefined) {
-      setClienteId(clientePreSelecionadoId);
-      setMostrarListaClientes(false);
-    }
-  }, [clientePreSelecionadoId]);
-
-  useEffect(() => {
-    if (imovelPreSelecionadoId !== undefined) {
-      setImovelId(imovelPreSelecionadoId);
-      setMostrarListaImoveis(false);
-    }
-  }, [imovelPreSelecionadoId]);
-
   // Cliente selecionado no estado
   const clienteSelecionado = useMemo(() => {
     if (!clienteId) return null;
@@ -155,6 +164,50 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
     if (!imovelId) return null;
     return imoveisDisponiveis.find((i) => i.id === imovelId) || null;
   }, [imovelId, imoveisDisponiveis]);
+
+  const tipoRef = useRef<TipoAgendamento>(tipo);
+  tipoRef.current = tipo;
+  const clientesDisponiveisRef = useRef<Cliente[]>(clientesDisponiveis);
+  clientesDisponiveisRef.current = clientesDisponiveis;
+  const imoveisDisponiveisRef = useRef<Imovel[]>(imoveisDisponiveis);
+  imoveisDisponiveisRef.current = imoveisDisponiveis;
+  const clienteSelecionadoRef = useRef<Cliente | null>(clienteSelecionado);
+  clienteSelecionadoRef.current = clienteSelecionado;
+  const imovelSelecionadoRef = useRef<Imovel | null>(imovelSelecionado);
+  imovelSelecionadoRef.current = imovelSelecionado;
+
+  const atualizarTituloAutomatico = useCallback(
+    (tipoAtual: TipoAgendamento, cliente: Cliente | null, imovel: Imovel | null) => {
+      if (tituloEditadoManualmenteRef.current) return;
+      setTitulo(gerarTituloAutomatico(tipoAtual, cliente, imovel));
+    },
+    []
+  );
+
+  // Atualiza selecoes iniciais e preenche titulo automatico quando pre-selecionado
+  useEffect(() => {
+    if (clientePreSelecionadoId === undefined && imovelPreSelecionadoId === undefined) {
+      return;
+    }
+
+    let clienteResolvido = clienteSelecionadoRef.current;
+    if (clientePreSelecionadoId !== undefined) {
+      setClienteId(clientePreSelecionadoId);
+      setMostrarListaClientes(false);
+      clienteResolvido =
+        clientesDisponiveisRef.current.find((c) => c.id === clientePreSelecionadoId) || null;
+    }
+
+    let imovelResolvido = imovelSelecionadoRef.current;
+    if (imovelPreSelecionadoId !== undefined) {
+      setImovelId(imovelPreSelecionadoId);
+      setMostrarListaImoveis(false);
+      imovelResolvido =
+        imoveisDisponiveisRef.current.find((i) => i.id === imovelPreSelecionadoId) || null;
+    }
+
+    atualizarTituloAutomatico(tipoRef.current, clienteResolvido, imovelResolvido);
+  }, [clientePreSelecionadoId, imovelPreSelecionadoId, atualizarTituloAutomatico]);
 
   // Conjunto de IDs de imoveis de interesse do cliente selecionado
   const idsImoveisInteresseCliente = useMemo<Set<number>>(() => {
@@ -198,27 +251,10 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
     });
   }, [buscaImovel, imoveisDisponiveis, idsImoveisInteresseCliente]);
 
-  const gerarTituloPorTipo = useCallback(
-    (novoTipo: TipoAgendamento): string => {
-      const nomeCliente = clienteSelecionado?.nomeCompleto?.trim();
-
-      switch (novoTipo) {
-        case 'VISITA': {
-          if (imovelSelecionado) {
-            const parteBairro = imovelSelecionado.bairro ? ` - ${imovelSelecionado.bairro}` : '';
-            return `Visita ao imóvel (${imovelSelecionado.tipoImovel}${parteBairro})`;
-          }
-          return 'Visita ao imóvel';
-        }
-        case 'RETORNO':
-          return nomeCliente ? `Retorno com ${nomeCliente}` : 'Retorno de atendimento';
-        case 'ATENDIMENTO':
-        default:
-          return nomeCliente ? `Atendimento com ${nomeCliente}` : 'Atendimento';
-      }
-    },
-    [clienteSelecionado, imovelSelecionado]
-  );
+  const handleTituloChange = useCallback((texto: string) => {
+    setTitulo(texto);
+    tituloEditadoManualmenteRef.current = texto.trim().length > 0;
+  }, []);
 
   const handleSelecionarTipo = useCallback(
     (novoTipo: TipoAgendamento) => {
@@ -227,38 +263,41 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
       setErroLocal(null);
 
       // Sugere titulo inteligente com base no tipo de compromisso escolhido
-      setTitulo((prev) => {
-        const prevLimpo = prev.trim();
-        const tituloAutomatico = ['Visita', 'Retorno', 'Atendimento'].some((prefixo) =>
-          prevLimpo.startsWith(prefixo)
-        );
-        if (!prevLimpo || tituloAutomatico) {
-          return gerarTituloPorTipo(novoTipo);
-        }
-        return prev;
-      });
+      atualizarTituloAutomatico(novoTipo, clienteSelecionado, imovelSelecionado);
     },
-    [gerarTituloPorTipo]
+    [atualizarTituloAutomatico, clienteSelecionado, imovelSelecionado]
   );
 
-  const handleSelecionarCliente = useCallback((c: Cliente) => {
-    triggerSelectionHaptic();
-    setClienteId(c.id);
-    setMostrarListaClientes(false);
-    setErroLocal(null);
-  }, []);
+  const handleSelecionarCliente = useCallback(
+    (c: Cliente) => {
+      triggerSelectionHaptic();
+      setClienteId(c.id);
+      setMostrarListaClientes(false);
+      setErroLocal(null);
+
+      // Recalcula o titulo automatico ao trocar o cliente
+      atualizarTituloAutomatico(tipo, c, imovelSelecionado);
+    },
+    [atualizarTituloAutomatico, tipo, imovelSelecionado]
+  );
 
   const handleTrocarCliente = useCallback(() => {
     triggerLightImpact();
     setMostrarListaClientes(true);
   }, []);
 
-  const handleSelecionarImovel = useCallback((imv: Imovel) => {
-    triggerSelectionHaptic();
-    setImovelId(imv.id);
-    setMostrarListaImoveis(false);
-    setErroLocal(null);
-  }, []);
+  const handleSelecionarImovel = useCallback(
+    (imv: Imovel) => {
+      triggerSelectionHaptic();
+      setImovelId(imv.id);
+      setMostrarListaImoveis(false);
+      setErroLocal(null);
+
+      // Recalcula o titulo automatico ao trocar o imovel
+      atualizarTituloAutomatico(tipo, clienteSelecionado, imv);
+    },
+    [atualizarTituloAutomatico, tipo, clienteSelecionado]
+  );
 
   const handleTrocarImovel = useCallback(() => {
     triggerLightImpact();
@@ -442,6 +481,7 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
 
       // Limpeza garantida do formulario antes de abrir links externos
       setTitulo('');
+      tituloEditadoManualmenteRef.current = false;
       setDescricao('');
       setData('');
       setHora('');
@@ -855,7 +895,7 @@ export const AgendarScreen: React.FC<AgendarScreenProps> = ({
             testID="input-agendamento-titulo"
             placeholder="Ex: Visita Residencial Manaíra"
             value={titulo}
-            onChangeText={setTitulo}
+            onChangeText={handleTituloChange}
             containerStyle={styles.campoEspacamento}
           />
 
