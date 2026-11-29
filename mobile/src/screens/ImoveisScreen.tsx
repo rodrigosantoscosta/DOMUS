@@ -220,17 +220,34 @@ export const ProprietarioChip = React.memo<ProprietarioChipProps>(
           >
             {cliente.nomeCompleto}
           </Text>
-          <Text style={styles.imovelChipSub}>
-            <Ionicons name="call-outline" size={13} color={DOMUS_THEME.textSecondary} />{' '}
-            {cliente.telefone}
-            {cliente.cpfDocumento && (
-              <>
-                {'  •  '}
-                <Ionicons name="card-outline" size={13} color={DOMUS_THEME.textSecondary} />{' '}
-                {cliente.cpfDocumento}
-              </>
-            )}
-          </Text>
+          {(cliente.telefone?.trim() || cliente.cpfDocumento?.trim()) ? (
+            <View style={styles.imovelChipMetaRow}>
+              {cliente.telefone?.trim() ? (
+                <View style={styles.imovelChipMetaItem}>
+                  <Ionicons
+                    name="call-outline"
+                    size={12}
+                    color={DOMUS_THEME.textSecondary}
+                  />
+                  <Text style={styles.imovelChipSub} numberOfLines={1}>
+                    {cliente.telefone}
+                  </Text>
+                </View>
+              ) : null}
+              {cliente.cpfDocumento?.trim() ? (
+                <View style={styles.imovelChipMetaItem}>
+                  <Ionicons
+                    name="card-outline"
+                    size={12}
+                    color={DOMUS_THEME.textSecondary}
+                  />
+                  <Text style={styles.imovelChipSub} numberOfLines={1}>
+                    {cliente.cpfDocumento}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
         </View>
       </Pressable>
     );
@@ -434,8 +451,9 @@ export const ImoveisScreen: React.FC<ImoveisScreenProps> = ({
         proprietarioId: proprietarioId ?? undefined,
       });
 
-      const mensagemSucesso = `[OK] Imóvel "${novoImovel.tipoImovel} - ${novoImovel.bairro || novoImovel.endereco
-        }" cadastrado com sucesso!`;
+      const mensagemSucesso = `[OK] Imóvel "${novoImovel.tipoImovel} - ${
+        novoImovel.bairro || novoImovel.endereco
+      }" cadastrado com sucesso!`;
       setSucessoLocal(mensagemSucesso);
       setSucessoBotao(true);
       triggerSuccessHaptic();
@@ -730,6 +748,8 @@ export const ImoveisScreen: React.FC<ImoveisScreenProps> = ({
                   contentContainerStyle={styles.imoveisChipsContainer}
                   nestedScrollEnabled
                   showsVerticalScrollIndicator
+                  keyboardShouldPersistTaps="handled"
+                  testID="scroll-proprietarios"
                 >
                   {domus.clientes.map((cliente) => (
                     <ProprietarioChip
@@ -783,22 +803,31 @@ export const ImoveisScreen: React.FC<ImoveisScreenProps> = ({
             />
 
             {/* FlashList de Imoveis com rolagem interna limitada */}
-            <FlashList
-              data={imoveisFiltrados}
-              renderItem={renderImovelItem}
-              keyExtractor={keyExtractor}
-              estimatedItemSize={180}
-              testID="imoveis-flash-list"
-              style={styles.imoveisScroll}
-              contentContainerStyle={styles.imoveisScrollContent}
-              nestedScrollEnabled
-              showsVerticalScrollIndicator
-              ListEmptyComponent={
-                <View style={styles.emptyCard}>
-                  <Text style={styles.emptyText}>Nenhum imóvel encontrado.</Text>
-                </View>
+            <View
+              testID="imoveis-flash-list-container"
+              style={
+                imoveisFiltrados.length > 0
+                  ? styles.imoveisListContainer
+                  : styles.imoveisListContainerEmpty
               }
-            />
+            >
+              <FlashList
+                data={imoveisFiltrados}
+                renderItem={renderImovelItem}
+                keyExtractor={keyExtractor}
+                estimatedItemSize={180}
+                testID="imoveis-flash-list"
+                contentContainerStyle={styles.imoveisScrollContent}
+                nestedScrollEnabled
+                showsVerticalScrollIndicator
+                keyboardShouldPersistTaps="handled"
+                ListEmptyComponent={
+                  <View style={styles.emptyCard}>
+                    <Text style={styles.emptyText}>Nenhum imóvel encontrado.</Text>
+                  </View>
+                }
+              />
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -969,7 +998,19 @@ const styles = StyleSheet.create({
   imovelChipSub: {
     fontSize: 12,
     color: DOMUS_THEME.textSecondary,
-    marginTop: 2,
+  },
+  imovelChipMetaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 3,
+  },
+  imovelChipMetaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    maxWidth: '100%',
   },
   btnCadastrar: {
     marginTop: DOMUS_SPACING.sm,
@@ -1029,8 +1070,13 @@ const styles = StyleSheet.create({
   buscaContainer: {
     marginBottom: DOMUS_SPACING.md,
   },
-  imoveisScroll: {
+  imoveisListContainer: {
+    height: 380,
     maxHeight: 380,
+    overflow: 'hidden',
+  },
+  imoveisListContainerEmpty: {
+    height: 96,
   },
   imoveisScrollContent: {
     paddingBottom: DOMUS_SPACING.sm,

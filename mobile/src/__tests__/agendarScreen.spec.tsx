@@ -307,66 +307,127 @@ describe('AgendarScreen (Fiel ao Wireframe 02 e Regras RN08, RN10, RN16)', () =>
     expect(inputBuscaNovamente).toBeDefined();
   });
 
-  it('recalcula o titulo automatico ao trocar o cliente sem exigir nova selecao do tipo', () => {
-    const mockContext = criarContextoMock();
-    let root: any;
+  it.each([
+    {
+      cenario: 'cliente',
+      propsIniciais: { clientePreSelecionadoId: 1 },
+      tipoTestID: 'tipo-selector-retorno',
+      tituloInicial: 'Retorno com Carlos Eduardo Mendes',
+      trocarTestID: 'btn-trocar-cliente',
+      novoItemTestID: 'cliente-item-2',
+      tituloAtualizado: 'Retorno com Mariana Lima de Sousa',
+    },
+    {
+      cenario: 'imovel',
+      propsIniciais: { clientePreSelecionadoId: 1, imovelPreSelecionadoId: 10 },
+      tipoTestID: 'tipo-selector-visita',
+      tituloInicial: 'Visita ao imóvel (APARTAMENTO - Manaira)',
+      trocarTestID: 'btn-trocar-imovel',
+      novoItemTestID: 'imovel-item-20',
+      tituloAtualizado: 'Visita ao imóvel (CASA - Cabedelo)',
+    },
+    {
+      cenario: 'cliente em atendimento',
+      propsIniciais: { clientePreSelecionadoId: 1 },
+      tipoTestID: 'tipo-selector-atendimento',
+      tituloInicial: 'Atendimento com Carlos Eduardo Mendes',
+      trocarTestID: 'btn-trocar-cliente',
+      novoItemTestID: 'cliente-item-2',
+      tituloAtualizado: 'Atendimento com Mariana Lima de Sousa',
+    },
+  ])(
+    'recalcula o titulo automatico ao trocar o $cenario sem exigir nova selecao do tipo',
+    ({
+      propsIniciais,
+      tipoTestID,
+      tituloInicial,
+      trocarTestID,
+      novoItemTestID,
+      tituloAtualizado,
+    }) => {
+      const mockContext = criarContextoMock();
+      let root: any;
 
-    act(() => {
-      root = renderer.create(
-        <AgendarScreen context={mockContext} clientePreSelecionadoId={1} />
+      act(() => {
+        root = renderer.create(<AgendarScreen context={mockContext} {...propsIniciais} />);
+      });
+
+      act(() => {
+        root.root.findByProps({ testID: tipoTestID }).props.onPress();
+      });
+      expect(root.root.findByProps({ testID: 'input-agendamento-titulo' }).props.value).toBe(
+        tituloInicial
       );
-    });
 
-    act(() => {
-      root.root.findByProps({ testID: 'tipo-selector-retorno' }).props.onPress();
-    });
-    expect(root.root.findByProps({ testID: 'input-agendamento-titulo' }).props.value).toBe(
-      'Retorno com Carlos Eduardo Mendes'
-    );
+      act(() => {
+        root.root.findByProps({ testID: trocarTestID }).props.onPress();
+      });
+      act(() => {
+        root.root.findByProps({ testID: novoItemTestID }).props.onPress();
+      });
 
-    act(() => {
-      root.root.findByProps({ testID: 'btn-trocar-cliente' }).props.onPress();
-    });
-    act(() => {
-      root.root.findByProps({ testID: 'cliente-item-2' }).props.onPress();
-    });
+      expect(root.root.findByProps({ testID: 'input-agendamento-titulo' }).props.value).toBe(
+        tituloAtualizado
+      );
 
-    expect(root.root.findByProps({ testID: 'input-agendamento-titulo' }).props.value).toBe(
-      'Retorno com Mariana Lima de Sousa'
-    );
-  });
+      act(() => {
+        root.unmount();
+      });
+    }
+  );
 
-  it('recalcula o titulo automatico ao trocar o imovel sem exigir nova selecao do tipo', () => {
-    const mockContext = criarContextoMock();
+  it('preenche titulo na pre-selecao, omite bairro vazio e preserva titulo manual com prefixo reservado', () => {
+    const baseCtx = criarContextoMock();
+    const imovelSemBairro: Imovel = {
+      id: 30,
+      numeroInscricao: 'JP-TER-2026-03',
+      tipoImovel: 'TERRENO',
+      finalidade: 'VENDA',
+      endereco: 'Loteamento Portal, Quadra B',
+      valor: 210000,
+      statusImovel: 'DISPONIVEL',
+    };
     let root: any;
 
     act(() => {
       root = renderer.create(
         <AgendarScreen
-          context={mockContext}
+          context={{ ...baseCtx, imoveis: [...baseCtx.imoveis, imovelSemBairro] }}
           clientePreSelecionadoId={1}
           imovelPreSelecionadoId={10}
         />
       );
     });
 
-    act(() => {
-      root.root.findByProps({ testID: 'tipo-selector-visita' }).props.onPress();
-    });
-    expect(root.root.findByProps({ testID: 'input-agendamento-titulo' }).props.value).toBe(
-      'Visita ao imóvel (APARTAMENTO - Manaira)'
-    );
+    const getTitulo = () => root.root.findByProps({ testID: 'input-agendamento-titulo' });
+    expect(getTitulo().props.value).toBe('Visita ao imóvel (APARTAMENTO - Manaira)');
 
     act(() => {
       root.root.findByProps({ testID: 'btn-trocar-imovel' }).props.onPress();
     });
     act(() => {
+      root.root.findByProps({ testID: 'imovel-item-30' }).props.onPress();
+    });
+    expect(getTitulo().props.value).toBe('Visita ao imóvel (TERRENO)');
+
+    act(() => {
+      getTitulo().props.onChangeText('Visita urgente com proprietário');
+      root.root.findByProps({ testID: 'btn-trocar-imovel' }).props.onPress();
+    });
+    act(() => {
       root.root.findByProps({ testID: 'imovel-item-20' }).props.onPress();
     });
+    expect(getTitulo().props.value).toBe('Visita urgente com proprietário');
 
-    expect(root.root.findByProps({ testID: 'input-agendamento-titulo' }).props.value).toBe(
-      'Visita ao imóvel (CASA - Cabedelo)'
-    );
+    act(() => {
+      getTitulo().props.onChangeText('');
+      root.root.findByProps({ testID: 'tipo-selector-retorno' }).props.onPress();
+    });
+    expect(getTitulo().props.value).toBe('Retorno com Carlos Eduardo Mendes');
+
+    act(() => {
+      root.unmount();
+    });
   });
 
   it('respeita clientePreSelecionadoId passado como prop inicial', () => {
