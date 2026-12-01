@@ -3,7 +3,31 @@
 
 version: 2
 updates:
-  # 1. Dependencias do Backend (NestJS / TypeScript / Prisma)
+  # 1. Dependencias da Raiz (Orquestracao / Concurrently)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Fortaleza"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "root"
+    groups:
+      root-dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # 2. Dependencias do Backend (NestJS / TypeScript / Prisma)
   - package-ecosystem: "npm"
     directory: "/backend"
     schedule:
