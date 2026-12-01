@@ -550,6 +550,7 @@ export const ImoveisScreen: React.FC<ImoveisScreenProps> = ({
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled
         testID="imoveis-screen-scroll"
         refreshControl={
           <RefreshControl

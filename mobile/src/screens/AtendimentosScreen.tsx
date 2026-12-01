@@ -620,6 +620,7 @@ export const AtendimentosScreen: React.FC<AtendimentosScreenProps> = ({
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled
         testID="atendimentos-screen-scroll"
         refreshControl={
           <RefreshControl

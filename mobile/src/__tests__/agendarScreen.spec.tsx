@@ -225,6 +225,9 @@ describe('AgendarScreen (Fiel ao Wireframe 02 e Regras RN08, RN10, RN16)', () =>
     expect(textoCompleto).toContain('Hora:');
     expect(textoCompleto).toContain('Duração');
     expect(textoCompleto).toContain('Observação');
+    expect(textoCompleto).toContain('Imóvel obrigatório');
+    expect(textoCompleto).toContain('Sincronizar com Google Calendar');
+    expect(textoCompleto).not.toMatch(/\(RN\d+\)/);
 
     // Pressable dos tipos e botao de submissao
     const selectorVisita = root.root.findByProps({ testID: 'tipo-selector-visita' });
