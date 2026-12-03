@@ -348,6 +348,7 @@ npm install
 npm start
 ```
 
+- **Pular Prompt de Login do Expo:** Caso nao esteja autenticado em uma conta Expo (`It is recommended to log in with your Expo account before proceeding`), inicie com `npx expo start --offline` para assinar o manifesto anonimamente sem perder o *hot reload* nem o QR Code (alternativamente, autentique uma vez com `npx expo login`).
 - **No Celular Fisico (Expo Go):** Escaneie o QR Code exibido no terminal com o app [**Expo Go**](https://expo.dev/go) (Android) ou a Camera (iOS).
 - **No Navegador Web:** Pressione `w` no terminal do [Expo](https://expo.dev/) ou acesse `http://localhost:8081`.
 
@@ -388,7 +389,8 @@ flowchart LR
    - Apos o login, o cabecalho institucional exibe o usuario autenticado e o botao **Sair**, sincronizando todos os dados com o banco SQLite real.
 
 #### Diagnostico e Casos Especiais:
-- **Bloqueio de Firewall:** Se o celular nao conseguir alcancar o backend, verifique se o Firewall do Windows liberou permissoes de rede privada para o executavel do Node.js.
+- **Bloqueio de Firewall:** Se o celular nao conseguir alcancar o backend, verifique se o Firewall do Windows liberou permissoes de rede privada para o executavel do Node.js (portas `3000` e `8081`).
+- **Acesso Remoto via VPN / Tailscale (Expo Go + Backend):** Com o Tailscale ativo no PC e no celular, o backend (`0.0.0.0:3000`) ja responde pelo IP da VPN (`tailscale ip -4`). Fixe `EXPO_PUBLIC_API_URL=http://<IP-TAILSCALE>:3000/api` em `mobile/.env`, inicie o Expo com `npx expo start --offline` (ou `$env:REACT_NATIVE_PACKAGER_HOSTNAME="<IP-TAILSCALE>"; npx expo start --offline` no PowerShell) e, no app **Expo Go**, acesse via **Enter URL manually** usando a URL `exp://<IP-TAILSCALE>:8081` (no navegador Web, acesse `http://<IP-TAILSCALE>:8081`).
 - **Alternativa via Cabo USB (ADB Reverse):** Com o celular conectado via USB e depuracao ativada, execute `adb reverse tcp:3000 tcp:3000` e utilize `http://localhost:3000/api` no celular.
 - **Branch de Modo Demo Offline:** O antigo Modo Demo Local com dados embutidos foi removido do fluxo principal e preservado integralmente na branch `feat/modo-demo-local` para eventuais apresentacoes sem rede.
 - **Guia do Instalador APK:** Para gerar e instalar o arquivo `.apk` compilado via nuvem, veja o [docs/GUIA_BUILD_APK_E_BACKEND.md](docs/GUIA_BUILD_APK_E_BACKEND.md).
