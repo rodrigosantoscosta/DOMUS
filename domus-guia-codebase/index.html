@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DOMUS // Guia Visual da Codebase</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">D</span>
+        <div>
+          <h1 class="brand-title">DOMUS // Guia Visual da Codebase</h1>
+          <p class="brand-sub">Mobile em profundidade + Backend, Prisma e Infra conectados</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="search-wrap">
+          <input
+            id="global-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Buscar componente, tela, arquivo, hook, rota... (Ctrl+K)"
+            autocomplete="off"
+          />
+          <div id="global-search-results" class="search-results hidden" role="listbox"></div>
+        </div>
+        <button id="btn-theme-toggle" type="button" class="btn-mono">Tema: Claro</button>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Secoes do guia">
+      <button type="button" class="nav-tab active" data-tab="xray">Raio-X das Telas</button>
+      <button type="button" class="nav-tab" data-tab="lab">Laboratorio UI (9)</button>
+      <button type="button" class="nav-tab" data-tab="core">Core, Utils &amp; Testes</button>
+      <button type="button" class="nav-tab" data-tab="flows">Fluxos Ponta-a-Ponta</button>
+      <button type="button" class="nav-tab" data-tab="stack">O que foi usado</button>
+      <button type="button" class="nav-tab" data-tab="backend">Backend &amp; Prisma</button>
+      <button type="button" class="nav-tab" data-tab="explorer">Explorador</button>
+    </nav>
+  </header>
+
+  <main id="app-main" class="app-main"></main>
+
+  <!-- Modal global de codigo completo -->
+  <div id="code-modal" class="code-modal hidden" role="dialog" aria-modal="true" aria-labelledby="code-modal-title">
+    <div class="code-modal-backdrop" id="code-modal-backdrop"></div>
+    <div class="code-modal-dialog">
+      <div class="code-modal-header">
+        <div>
+          <h2 id="code-modal-title" class="code-modal-title">Arquivo</h2>
+          <p id="code-modal-meta" class="code-modal-meta"></p>
+        </div>
+        <div class="code-modal-controls">
+          <input id="code-modal-filter" type="search" class="code-filter-input" placeholder="Filtrar linhas no arquivo..." />
+          <button id="code-modal-copy" type="button" class="btn-mono">Copiar codigo</button>
+          <button id="code-modal-close" type="button" class="btn-mono btn-mono-solid">Fechar</button>
+        </div>
+      </div>
+      <div id="code-modal-body" class="code-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="data/source-bundle.js"></script>
+  <script src="data/screens-data.js"></script>
+  <script src="data/components-data.js"></script>
+  <script src="data/core-and-backend-data.js"></script>
+  <script src="data/explorer-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
