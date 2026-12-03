@@ -1,7 +1,7 @@
 # ADR-002: Contrato de Rolagem Aninhada para FlashList Dentro de ScrollView
 
 ## TL;DR
-Documenta a decisao de manter `ScrollView` pai + `FlashList` nas telas com formulario e listagem na mesma pagina (`ClientesScreen` e `ImoveisScreen`), exigindo um `<View>` delimitador com `height` explicito, `maxHeight` e `overflow: 'hidden'` (reduzido quando vazio), alem de `nestedScrollEnabled` no `ScrollView` pai e na `FlashList`, `showsVerticalScrollIndicator` e `keyboardShouldPersistTaps="handled"`. Essa escolha preserva o wireframe do MVP sem refatoracao arquitetural.
+Documenta a decisao de manter `ScrollView` pai + `FlashList` nas telas com formulario/filtros e listagem na mesma pagina (`ClientesScreen`, `ImoveisScreen` e `AtendimentosScreen`), exigindo um `<View>` delimitador com `height` explicito, `maxHeight` e `overflow: 'hidden'` (reduzido quando vazio), alem de `nestedScrollEnabled` no `ScrollView` pai e na `FlashList`, `showsVerticalScrollIndicator` e `keyboardShouldPersistTaps="handled"`. Essa escolha preserva o wireframe do MVP sem refatoracao arquitetural.
 
 ---
 
@@ -61,8 +61,8 @@ Em paralelo, `ImoveisScreen.tsx` adotou um `<View>` delimitador externo com `hei
 
 ## Consequencias e Invariantes
 
-- **Positivas:** Correcao cirurgica (`two-way door`), aplicada de forma uniforme em `ImoveisScreen` e `ClientesScreen`, garantindo viewport com altura deterministica para o `measureParentSize` do `@shopify/flash-list@2.3.2` no Android e mantendo 60 FPS na reciclagem de itens.
+- **Positivas:** Correcao cirurgica (`two-way door`), aplicada de forma uniforme em `ImoveisScreen`, `ClientesScreen` e `AtendimentosScreen`, garantindo viewport com altura deterministica para o `measureParentSize` do `@shopify/flash-list@2.3.2` no Android e mantendo 60 FPS na reciclagem de itens.
 - **Negativas / Trade-offs:**
   - Quando a lista estiver no topo (`scrollOffset = 0`), arrastar para baixo pode acionar o `RefreshControl` do `ScrollView` pai.
   - Em `@shopify/flash-list@2.3.2`, aplicar `maxHeight` direto na `FlashList` sem `<View>` delimitador com `height` explicito falhou no Android e passa a ser proibido por este contrato.
-- **Divida tecnica mapeada:** `AtendimentosScreen` (`T5.7`) deve adotar o mesmo invariante caso venha a limitar a altura de sua `FlashList`, ou migrar em bloco para `ListHeaderComponent` apos a entrega.
+- **Divida tecnica mapeada:** `AtendimentosScreen` (`T5.7`) ja adota este invariante na listagem limitada; permanece apenas a eventual migracao unificada das tres telas para `ListHeaderComponent` como melhoria pos-MVP.

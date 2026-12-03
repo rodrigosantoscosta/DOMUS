@@ -192,6 +192,11 @@ describe('ClientesScreen (Fiel ao wireframe 01-cadastro-cliente.png e Secao 4.2)
     expect(inputObs).toBeDefined();
     expect(chipImovel1).toBeDefined();
     expect(scrollImoveis).toBeDefined();
+    const styleScrollImoveis = StyleSheet.flatten(scrollImoveis.props.style);
+    expect(styleScrollImoveis.maxHeight).toBe(260);
+    expect(scrollImoveis.props.nestedScrollEnabled).toBe(true);
+    expect(scrollImoveis.props.showsVerticalScrollIndicator).toBe(true);
+    expect(scrollImoveis.props.keyboardShouldPersistTaps).toBe('handled');
     expect(iconeInscricao).toBeDefined();
     expect(iconeValor).toBeDefined();
   });

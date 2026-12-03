@@ -120,6 +120,33 @@ function criarContextoMock(overrides: Partial<DomusContextData> = {}): DomusCont
   };
 }
 
+function validarContratoFlashListAninhada(
+  root: renderer.ReactTestRenderer,
+  params: {
+    scrollPaiTestID: string;
+    containerTestID: string;
+    flashListTestID: string;
+    alturaEsperada: number;
+  }
+) {
+  const scrollPai = root.root.findByProps({ testID: params.scrollPaiTestID });
+  expect(scrollPai.props.nestedScrollEnabled).toBe(true);
+
+  const containerLista = root.root.findByProps({ testID: params.containerTestID });
+  const styleContainer = StyleSheet.flatten(containerLista.props.style);
+  expect(styleContainer).toMatchObject({
+    height: params.alturaEsperada,
+    maxHeight: params.alturaEsperada,
+    overflow: 'hidden',
+  });
+
+  const flashList = root.root.findByProps({ testID: params.flashListTestID });
+  expect(flashList.props.style).toBeUndefined();
+  expect(flashList.props.nestedScrollEnabled).toBe(true);
+  expect(flashList.props.showsVerticalScrollIndicator).toBe(true);
+  expect(flashList.props.keyboardShouldPersistTaps).toBe('handled');
+}
+
 async function sincronizarGoogleNoDetalhe(urlGoogle: string) {
   const mockCtx = criarContextoMock({
     sincronizarGoogleCalendar: jest.fn().mockResolvedValue({ googleCalendarUrl: urlGoogle }),
@@ -257,18 +284,12 @@ describe('ImoveisScreen - Integracao e Fluxos Funcionais', () => {
       root = renderer.create(<ImoveisScreen context={criarContextoMock()} />);
     });
 
-    const containerLista = root.root.findByProps({ testID: 'imoveis-flash-list-container' });
-    const styleContainer = StyleSheet.flatten(containerLista.props.style);
-    expect(styleContainer).toMatchObject({
-      height: 380,
-      maxHeight: 380,
-      overflow: 'hidden',
+    validarContratoFlashListAninhada(root, {
+      scrollPaiTestID: 'imoveis-screen-scroll',
+      containerTestID: 'imoveis-flash-list-container',
+      flashListTestID: 'imoveis-flash-list',
+      alturaEsperada: 380,
     });
-
-    const flashList = root.root.findByProps({ testID: 'imoveis-flash-list' });
-    expect(flashList.props.nestedScrollEnabled).toBe(true);
-    expect(flashList.props.showsVerticalScrollIndicator).toBe(true);
-    expect(flashList.props.keyboardShouldPersistTaps).toBe('handled');
 
     const scrollProprietarios = root.root.findByProps({ testID: 'scroll-proprietarios' });
     const styleProprietarios = StyleSheet.flatten(scrollProprietarios.props.style);
@@ -366,20 +387,21 @@ describe('AtendimentosScreen - Integracao e Fluxos Funcionais', () => {
       root = renderer.create(<AtendimentosScreen context={mockCtx} />);
     });
 
-    const containerLista = root.root.findByProps({
-      testID: 'atendimentos-flash-list-container',
-    });
-    const styleContainer = StyleSheet.flatten(containerLista.props.style);
-    expect(styleContainer).toMatchObject({
-      height: 420,
-      maxHeight: 420,
-      overflow: 'hidden',
+    validarContratoFlashListAninhada(root, {
+      scrollPaiTestID: 'atendimentos-screen-scroll',
+      containerTestID: 'atendimentos-flash-list-container',
+      flashListTestID: 'atendimentos-flash-list',
+      alturaEsperada: 420,
     });
 
-    const flashList = root.root.findByProps({ testID: 'atendimentos-flash-list' });
-    expect(flashList.props.nestedScrollEnabled).toBe(true);
-    expect(flashList.props.showsVerticalScrollIndicator).toBe(true);
-    expect(flashList.props.keyboardShouldPersistTaps).toBe('handled');
+    const inputBusca = root.root.findByProps({ testID: 'input-busca-atendimento' });
+    act(() => {
+      inputBusca.props.onChangeText('termo-inexistente-xyz');
+    });
+    const containerFiltradoVazio = root.root.findByProps({
+      testID: 'atendimentos-flash-list-container',
+    });
+    expect(StyleSheet.flatten(containerFiltradoVazio.props.style).height).toBe(96);
 
     act(() => {
       root.unmount();
