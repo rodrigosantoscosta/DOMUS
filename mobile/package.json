@@ -50,7 +50,7 @@
     "glob": "^14.0.7",
     "cross-spawn": "^7.1.2",
     "terser": "^5.51.4",
-    "node-forge": "^1.4.4",
+    "node-forge": "^1.5.0",
     "ws": "^8.23.1",
     "deepmerge": "$deepmerge"
   }
