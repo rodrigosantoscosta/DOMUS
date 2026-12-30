@@ -37,7 +37,7 @@
     "multer": "2.5.0",
     "js-yaml": "^5.4.1",
     "deepmerge-ts": "^8.0.2",
-    "minimatch": "^11.0.10",
+    "minimatch": "^11.0.31",
     "glob": "^14.0.7",
     "cross-spawn": "^7.1.2",
     "terser": "^5.51.4",
